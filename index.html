@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f7">
+    <meta name="description" content="Make a barrier-grid animation from your images, right in your browser.">
+    <title>Hard Cover GIF — Make a barrier-grid animation</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./js/app.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Hard Cover GIF home">
+        <img class="wordmark-icon" src="./favicon.svg" alt="">
+        <span>Hard Cover <b>GIF</b></span>
+      </a>
+    </header>
+
+    <main class="page-shell">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Barrier-grid animation tool</p>
+        <h1 id="page-title">Create a <em>barrier-grid animation.</em></h1>
+        <p class="hero-copy">Select two to four images, choose a pattern, then preview and download the composite and overlay.</p>
+      </section>
+
+      <div class="workflow">
+        <section class="step-card" aria-labelledby="source-title">
+          <div class="step-heading">
+            <span class="step-number">01</span>
+            <div>
+              <p class="eyebrow">Source images</p>
+              <h2 id="source-title">Choose 2–4 frames</h2>
+            </div>
+          </div>
+          <p class="section-copy">Select 2–4 still images or one GIF. Files are processed locally; nothing is uploaded.</p>
+
+          <label class="upload-zone" id="drop-zone" for="source-files">
+            <input id="source-files" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple>
+            <span class="upload-icon" aria-hidden="true">＋</span>
+            <span class="upload-title">Choose images</span>
+            <span class="upload-detail">or drop files here · PNG, JPG, WebP, or GIF</span>
+          </label>
+          <div class="example-callout">
+            <p>Want to see a finished barrier-grid animation?</p>
+            <button id="load-example" class="secondary-button" type="button">Load the built-in example</button>
+          </div>
+          <p id="source-message" class="status-message" role="status" aria-live="polite">Choose 2–4 still images, or one GIF with at least two frames.</p>
+          <div id="frame-list" class="frame-list" aria-label="Available source frames"></div>
+          <p id="selection-summary" class="selection-summary" aria-live="polite" hidden></p>
+          <div class="source-preview-panel">
+            <div class="source-preview-heading">
+              <h3>Selected-frame preview</h3>
+              <button id="source-preview-toggle" class="mini-button" type="button" disabled>Play preview</button>
+            </div>
+            <div class="source-preview-wrap">
+              <canvas id="source-preview" width="800" height="600" role="img" aria-label="Looping preview of the selected frames." hidden></canvas>
+              <p id="source-preview-placeholder" class="canvas-placeholder">Select at least two frames to preview them in a loop.</p>
+            </div>
+            <p class="field-note source-preview-note">Frames play in their selected order. The preview starts paused when reduced motion is enabled.</p>
+          </div>
+        </section>
+
+        <section class="step-card settings-card" aria-labelledby="pattern-title">
+          <div class="step-heading">
+            <span class="step-number">02</span>
+            <div>
+              <p class="eyebrow">Pattern and output</p>
+              <h2 id="pattern-title">Configure the grid</h2>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <label class="field" for="movement">
+              <span>Movement</span>
+              <select id="movement">
+                <option value="horizontal" selected>Horizontal</option>
+                <option value="vertical">Vertical</option>
+                <option value="radial">Radial</option>
+              </select>
+            </label>
+            <label class="field" id="barrier-pattern-field" for="barrier-pattern">
+              <span id="barrier-pattern-label">Barrier pattern</span>
+              <select id="barrier-pattern">
+                <option value="straight" selected>Straight line</option>
+                <option value="sinus">Sinus curve</option>
+                <option value="chessboard">Chessboard</option>
+                <option value="zigzag">Zigzag</option>
+              </select>
+            </label>
+
+            <div class="field" id="movement-distance-settings">
+              <label for="movement-cycles"><span>Overlay movement distance</span></label>
+              <span class="input-with-suffix"><input id="movement-cycles" type="number" min="1" step="1" value="1" inputmode="numeric"><span>cycles</span></span>
+              <small class="field-note">One cycle reveals every selected frame once.</small>
+            </div>
+
+            <div class="field" id="slice-settings">
+              <label for="slice-width"><span>Slice width <small>px</small></span></label>
+              <input id="slice-width" type="number" min="1" max="1600" step="1" value="4" inputmode="numeric">
+              <small class="field-note">Each opening is one slice; each barrier uses the remaining frame slices.</small>
+            </div>
+
+            <div class="field" id="pattern-height-settings" hidden>
+              <label for="pattern-height"><span>Pattern height</span></label>
+              <span class="input-with-suffix"><input id="pattern-height" type="number" min="0" max="1600" step="1" value="40" inputmode="numeric"><span>px</span></span>
+              <small class="field-note">Peak-to-peak height for sinus and zigzag paths.</small>
+            </div>
+
+            <div class="field" id="radial-settings" hidden>
+              <label for="radial-cycles"><span>Radial cycles</span></label>
+              <span class="input-with-suffix"><input id="radial-cycles" type="number" min="8" max="128" step="1" value="48" inputmode="numeric"><span>around</span></span>
+              <small class="field-note">Each cycle repeats the selected frames in their chosen order around the center.</small>
+            </div>
+          </div>
+          <p id="pattern-help" class="pattern-help">The overlay travels horizontally; barriers run perpendicular to movement.</p>
+          <div class="generate-row">
+            <p id="generate-message" class="status-message" role="status" aria-live="polite">Select at least two frames to generate the output.</p>
+            <button id="generate-button" class="primary-button" type="button" disabled>Generate animation</button>
+          </div>
+        </section>
+
+        <section id="results" class="step-card results-card" aria-labelledby="preview-title" hidden>
+          <div class="step-heading results-heading">
+            <span class="step-number">03</span>
+            <div>
+              <p class="eyebrow">Preview and download</p>
+              <h2 id="preview-title">Composite preview</h2>
+            </div>
+          </div>
+          <p class="section-copy">A still interlaced composite appears here as soon as you select at least two frames. Make the overlay, then drag it with a mouse or touch to inspect the barrier-grid effect.</p>
+
+          <div class="preview-wrap">
+            <canvas id="preview-canvas" width="800" height="600" role="img" aria-label="Static interlaced composite preview using the selected frames. No barrier overlay is shown." hidden></canvas>
+            <p id="preview-placeholder" class="canvas-placeholder" role="status" aria-live="polite">Select at least two frames to see the interlaced composite preview.</p>
+            <p id="preview-hint" class="preview-hint" hidden>Interlaced composite · no overlay</p>
+          </div>
+
+          <div id="generated-details" hidden>
+            <p id="output-summary" class="output-summary" aria-live="polite"></p>
+
+            <div class="download-row">
+              <button id="download-composite" class="secondary-button" type="button">Download composite PNG</button>
+              <button id="download-overlay" class="secondary-button" type="button">Download overlay PNG</button>
+            </div>
+
+            <p id="print-fit-warning" class="status-message print-fit-warning" role="status" aria-live="polite" hidden></p>
+
+            <div class="print-note">
+              <h3>Printing instructions</h3>
+              <ol>
+                <li>Print the composite at <strong id="print-width-instructions">150 mm</strong> wide and the overlay PNG on transparent film at the same scale. Choose actual size / 100% for both — do not use “fit to page”.</li>
+                <li>Both downloads include print-size metadata. Align the overlay’s center over the composite.</li>
+                <li>Slide the overlay in the chosen movement direction, or rotate it around the center for radial movement.</li>
+              </ol>
+            </div>
+            <p id="download-message" class="status-message" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+      </div>
+
+      <p class="privacy-note">Images are processed locally and cleared when you refresh.</p>
+    </main>
+
+    <footer class="site-footer">
+      <span>Hard Cover GIF</span>
+      <span>Browser-based barrier-grid animation tool.</span>
+    </footer>
+  </body>
+</html>
